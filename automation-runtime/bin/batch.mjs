@@ -30,6 +30,7 @@ import { verifyPublishHistory } from '../src/publish-history-evidence.mjs';
 import { preparePddSelection } from '../src/pdd-source-selection.mjs';
 import { auditExistingBatchSkus, createBatchPublicationQueries, reconcileBatchPublications } from '../src/batch-publication-queries.mjs';
 import { buildBatchReport, initializeBatchTask } from '../src/batch-ledger.mjs';
+import { runBatchOperator } from '../src/batch-operator.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -73,9 +74,13 @@ const phases = [
 
 let selectionConnection;
 
-async function main() {
-  const { values } = parseArgs({ options: {
+const printJson = (value, space = 2) => console.log(JSON.stringify(value, null, space));
+
+async function main(args = process.argv.slice(2), { emit = printJson, startChromeAnchor = false } = {}) {
+  const { values } = parseArgs({ args, options: {
     task: { type: 'string' }, through: { type: 'string' },
+    operator: { type: 'string' },
+    'operator-config': { type: 'string' },
     hold: { type: 'string', multiple: true, default: [] },
     resume: { type: 'string', multiple: true, default: [] },
     decisions: { type: 'string' },
@@ -120,6 +125,18 @@ async function main() {
     'prepared-receipt': { type: 'string' },
     'finish-recovered': { type: 'boolean' }
   } });
+  if (values.operator !== undefined) {
+    const allowed = new Set(['operator', 'operator-config', 'pause-page-after']);
+    if (Object.entries(values).some(([key, value]) => !allowed.has(key) && (Array.isArray(value) ? value.length : value))) {
+      throw Error('运营入口使用本机配置和批次检查点');
+    }
+    if (values.operator === 'report' && values['pause-page-after']) throw Error('查看结果不需要暂停参数');
+    const configPath = values['operator-config'] ? resolve(values['operator-config'])
+      : fileURLToPath(new URL('../../runs/operator-settings.json', import.meta.url));
+    return runBatchOperator({ action: values.operator, configPath, pauseAfter: values['pause-page-after'],
+      run: (argv, output) => main(argv, { emit: output, startChromeAnchor: true }) });
+  }
+  if (values['operator-config']) throw Error('--operator-config requires --operator');
   if (!values.task) throw Error('--task is required');
   const taskPath = resolve(values.task);
   if (values.init || values.report) {
@@ -133,7 +150,7 @@ async function main() {
       chromeSessionTask: values['chrome-session-task'] ? resolve(values['chrome-session-task']) : undefined,
       authorize: values.authorize, instruction: values.instruction }) :
       buildBatchReport({ task: read(taskPath), taskPath });
-    console.log(JSON.stringify(result, null, 2));
+    emit(result);
     return;
   }
   if (values['from-task'] || values.authorize || values.instruction) throw Error('Batch setup options require --init');
@@ -187,7 +204,8 @@ async function main() {
   const onAttachWaiting = () => process.stderr.write('等待原 Chrome 的调试连接。如弹出「要允许远程调试吗？」，请在原窗口点击「允许」。\n');
   let retainedChrome, chromeSession;
   const localSession = () => (retainedChrome ??= createBatchChromeSession({ entry: installedChromeEntry(),
-    scope: realpathSync(sessionTask ? resolve(sessionTask) : taskPath), logFile, onAttachWaiting, existingOnly: !!sessionTask }));
+    scope: realpathSync(sessionTask ? resolve(sessionTask) : taskPath), logFile, onAttachWaiting,
+    existingOnly: !!sessionTask && !startChromeAnchor }));
   if (values['chrome-session']) {
     const action = values['chrome-session'];
     const sessionOptions = new Set(['task', 'through', 'hold', 'resume', 'chrome-local', 'chrome-session',
@@ -197,10 +215,10 @@ async function main() {
       throw Error('--chrome-session requires --task, --chrome-local and check or release');
     }
     if (action === 'release') {
-      console.log(JSON.stringify({ released: await localSession().release() }));
+      emit({ released: await localSession().release() }, 0);
     } else {
       const client = await localSession().connect();
-      console.log(JSON.stringify({ attached: true, ...client.session }));
+      emit({ attached: true, ...client.session }, 0);
       client.close();
     }
     return;
@@ -248,8 +266,8 @@ async function main() {
       });
     }
     if (!values.run || source_selection.status !== 'selected') {
-      console.log(JSON.stringify({ batch_id: task.batch_id, started_at: task.metrics?.started_at ?? null,
-        mode: values.run ? 'execute' : 'read_only', domestic_network, source_selection }, null, 2));
+      emit({ batch_id: task.batch_id, started_at: task.metrics?.started_at ?? null,
+        mode: values.run ? 'execute' : 'read_only', domestic_network, source_selection });
       if (source_selection.status !== 'selected') process.exitCode = 2;
       return;
     }
@@ -270,7 +288,7 @@ async function main() {
     values.run && hasChrome && !values['finish-recovered'];
   const count = task.scope.requested_count;
   if (!Number.isInteger(count) || count < 1 || keys.length > count ||
-      (!selecting && keys.length !== count) ||
+      (!selecting && !values['verify-pages'] && keys.length !== count) ||
       new Set(keys).size !== keys.length || keys.some(key => !/^(pdd|1688):\d+$/.test(key)) ||
       (task.planned_source_keys && (task.planned_source_keys.length !== keys.length ||
         keys.some(key => !task.planned_source_keys.includes(key))))) {
@@ -283,7 +301,7 @@ async function main() {
     try {
       const report = await auditExistingBatchSkus({ api, call: client.call, task, taskPath,
         evidenceDir: values['audit-evidence-dir'] ? resolve(values['audit-evidence-dir']) : undefined });
-      console.log(JSON.stringify({ ...report, domestic_network, chrome_session: chromeSession }, null, 2));
+      emit({ ...report, domestic_network, chrome_session: chromeSession });
       if (report.matched_products !== report.checked_products) process.exitCode = 2;
     } finally {
       client.close();
@@ -653,7 +671,7 @@ async function main() {
     try { chromeSession = { ...chromeSession, released: await localSession().release() }; }
     catch (error) { chromeSession = { ...chromeSession, release_error: error.message }; }
   }
-  console.log(JSON.stringify({
+  emit({
     batch_id: task.batch_id, mode: values.run ? 'execute' : 'read_only', started_at: task.metrics?.started_at ?? null,
     current_phase: current?.phase ?? null, stages: stages.map(({ remaining, ...stage }) => ({
       ...stage, remaining: remaining.length
@@ -667,7 +685,7 @@ async function main() {
     ...(chromeSession && { chrome_session: chromeSession }),
     ...(source_selection && { source_selection }),
     ...(claim_source_readback && { claim_source_readback })
-  }, null, 2));
+  });
 }
 
 try {

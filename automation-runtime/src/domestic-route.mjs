@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { get } from 'node:http';
+import { posix } from 'node:path';
 
 export function directDomainRule(rules, host) {
   for (const { type, payload, proxy } of rules) {
@@ -15,19 +16,37 @@ export function directDomainRule(rules, host) {
   return false;
 }
 
-export async function checkDomesticRoutes(configPath, { allowRuleProof = false } = {}) {
-  const config = readFileSync(configPath, 'utf8');
+function socketSetting(config, key) {
+  const line = new RegExp('^' + key + ':[ \\t]*([^\\r\\n]*)', 'm')
+    .exec(config.replace(/^\uFEFF/, ''))?.[1].trim();
+  if (!line) return null;
+  if (line[0] === '"' || line[0] === "'") {
+    const end = line.indexOf(line[0], 1);
+    return end > 1 ? line.slice(1, end) : null;
+  }
+  return line.replace(/\s+#.*$/, '').trim();
+}
+
+export function clashControllerSocket(config, configPath, platform = process.platform) {
+  if (platform !== 'win32') {
+    const socket = socketSetting(config, 'external-controller-unix');
+    if (!socket) throw Error('Clash controller Unix socket is unavailable (external-controller-unix)');
+    return posix.resolve(posix.dirname(configPath), socket);
+  }
   const prefix = '\\\\.\\pipe\\';
-  let pipe = config.match(/^external-controller-pipe:\s*(.+)$/m)?.[1]?.trim();
+  const pipe = socketSetting(config, 'external-controller-pipe');
   if (!pipe?.startsWith(prefix)) throw Error('Clash controller pipe is unavailable');
   const active = readdirSync(prefix);
-  if (!active.includes(pipe.slice(prefix.length))) {
-    const cores = active.filter(name => /^verge-mihomo-(?:production|sidecar-release)-[a-f0-9]+$/i.test(name));
-    if (cores.length !== 1) throw Error('Active Clash controller pipe is unavailable or ambiguous');
-    pipe = prefix + cores[0];
-  }
+  if (active.includes(pipe.slice(prefix.length))) return pipe;
+  const cores = active.filter(name => /^verge-mihomo-(?:production|sidecar-release)-[a-f0-9]+$/i.test(name));
+  if (cores.length !== 1) throw Error('Active Clash controller pipe is unavailable or ambiguous');
+  return prefix + cores[0];
+}
+
+export async function checkDomesticRoutes(configPath, { allowRuleProof = false } = {}) {
+  const socketPath = clashControllerSocket(readFileSync(configPath, 'utf8'), configPath);
   const readController = path => new Promise((resolve, reject) => {
-    const request = get({ socketPath: pipe, path }, response => {
+    const request = get({ socketPath, path }, response => {
       let body = '';
       response.setEncoding('utf8');
       response.on('data', chunk => { body += chunk; });

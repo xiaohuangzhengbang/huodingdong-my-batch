@@ -1,0 +1,5 @@
+{
+  "mode": "verify",
+  "seed_task": "shop-template/task.json",
+  "clash_config": "~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev/clash-verge.yaml"
+}

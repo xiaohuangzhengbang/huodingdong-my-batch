@@ -78,3 +78,19 @@ test('an existing-only attach borrows the native connection without starting or 
   assert.ok(!daemon.history.some(([method]) => method === 'stop'));
   original.close();
 });
+
+test('macOS Chrome privacy errors explain the local permission and preserve the same anchor for resume', async () => {
+  const daemon = fakeDaemon();
+  const send = daemon.sendCommand.bind(daemon);
+  let denied = true;
+  daemon.sendCommand = async (request, id) => denied && request.method === 'invoke_tool'
+    ? { success: false, error: 'EPERM: DevToolsActivePort' } : send(request, id);
+  const options = { entry: '/Users/operator/ERP/chrome-devtools-mcp.js',
+    scope: '/Users/operator/ERP/runs/shop-template/task.json', platform: 'darwin', loadDaemon: async () => daemon };
+  await assert.rejects(transport.createBatchChromeSession(options).connect(), /隐私与安全性.*文件与文件夹/);
+  denied = false;
+  const resumed = await transport.createBatchChromeSession(options).connect();
+  assert.equal(resumed.session.reused, true);
+  assert.equal(daemon.history.filter(([method]) => method === 'start').length, 1);
+  resumed.close();
+});

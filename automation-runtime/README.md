@@ -271,6 +271,8 @@ node automation-runtime/bin/workflow.mjs status --state /absolute/runtime-state.
 
 从项目根目录在 PowerShell 中执行。运行时要求 Node.js 22 或更新版本。使用本地 Chrome 工具时，Node.js 22 需至少为 22.12。本地接入已登录 Chrome 使用 Chrome 144 或更新版本，并在 `chrome://inspect/#remote-debugging` 开启 Chrome 的远程调试入口。首次连接或 Chrome 实际断开后，按原 Chrome 弹窗授权。CLI 使用该 Chrome 当前的网络配置。
 
+Apple 芯片 Mac 可用同一批次脚本和 [三个桌面入口](../README.md#apple-芯片-mac)。Clash/Mihomo 在 Mac 使用 `external-controller-unix`。连接出现 `DevToolsActivePort` 权限错误时，在系统设置的「隐私与安全性」→「文件与文件夹」检查启动终端对 Chrome 的访问权限。
+
 ```powershell
 npm --prefix automation-runtime ci
 npm --prefix automation-runtime run setup:chrome

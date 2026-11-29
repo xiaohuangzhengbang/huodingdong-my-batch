@@ -21,7 +21,8 @@ async function loadInstalledDaemon(entry) {
   return { ...client, isDaemonRunning: utils.isDaemonRunning, version: VERSION };
 }
 
-export function createBatchChromeSession({ entry, scope, logFile, onAttachWaiting, existingOnly = false, loadDaemon = loadInstalledDaemon }) {
+export function createBatchChromeSession({ entry, scope, logFile, onAttachWaiting, existingOnly = false,
+  platform = process.platform, loadDaemon = loadInstalledDaemon }) {
   const id = createHash('sha256').update('huodingdong:' + scope).digest('hex').slice(0, 20);
   const browserArgs = ['--autoConnect', '--no-usage-statistics'];
   let provider;
@@ -53,6 +54,13 @@ export function createBatchChromeSession({ entry, scope, logFile, onAttachWaitin
         if (pages?.isError || !Array.isArray(pages?.content)) {
           throw Error('Chrome attachment failed: ' + (pages?.content?.[0]?.text ?? 'invalid page inventory'));
         }
+      } catch (error) {
+        if (platform === 'darwin' && /DevToolsActivePort|EPERM|EACCES|operation not permitted/i.test(error.message)) {
+          throw Error('Chrome 本机连接失败。请确认 Chrome 已运行并开启远程调试，' +
+            '在系统设置 → 隐私与安全性 → 文件与文件夹检查启动终端对 Google Chrome 的访问权限。 ' +
+            error.message, { cause: error });
+        }
+        throw error;
       } finally { clearTimeout(waiting); }
       let closed = false;
       return {
