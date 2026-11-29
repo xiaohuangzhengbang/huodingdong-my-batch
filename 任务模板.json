@@ -1,0 +1,296 @@
+{
+  "workflow_version": "1.2",
+  "batch_id": null,
+  "created_at": null,
+  "scope": {
+    "requested_count": null,
+    "selection_markets": [
+      "TH",
+      "MY"
+    ],
+    "category": null,
+    "max_recommended_sku_cost_cny": 100,
+    "listing_country": "MY",
+    "store_id": null,
+    "store_name": "AutoRide.-MY",
+    "timezone": "Asia/Kuala_Lumpur",
+    "multi_country_sales": false
+  },
+  "authorization": {
+    "collect": null,
+    "claim_drafts": null,
+    "publish_products": null,
+    "save_product_discount": null,
+    "save_flash_sale": null,
+    "source_instruction_ref": null,
+    "paid_image_policy_ref": null
+  },
+  "defaults": {
+    "claim_template": "马来（专属）",
+    "claim_and_publish": false,
+    "price_template": "跨境 马来西亚",
+    "price_currency": "MYR",
+    "warehouse": "鑫标(手动管理)",
+    "stock_per_sku": 1000,
+    "preferred_image_cleanup": "free_eraser"
+  },
+  "upstream_refs": [],
+  "source_selection": { "pdd_queries": [] },
+  "products": [],
+  "product_record_template": {
+    "identity": {
+      "source_offer_id": null,
+      "source_url": null,
+      "pdd_search": null,
+      "draft_id": null,
+      "previous_draft_ids": null,
+      "online_product_id": null,
+      "source_platform": null,
+      "source_product_id": null,
+      "source_key": null,
+      "source_goods_id": null
+    },
+    "recommended_skus": null,
+    "quote": null,
+    "evidence_refs": null,
+    "demand_reason": null,
+    "video_demo": null,
+    "risk_flags": null,
+    "logistics": {
+      "weight_kg": null,
+      "dimensions_cm": null,
+      "provenance_ref": null,
+      "estimated": null,
+      "saved_and_read_back": null
+    },
+    "content_ref": null,
+    "content_revision": 0,
+    "checks": {
+      "category_attributes": "not_checked",
+      "title_description": "not_checked",
+      "images_visual": "not_checked",
+      "main_image_count_and_order": "not_checked",
+      "sku_enabled_and_image_binding": "not_checked",
+      "logistics": "not_checked",
+      "pricing": "not_checked",
+      "warehouse_stock": "not_checked",
+      "my_only": "not_checked"
+    },
+    "stage_status": {
+      "collection": "pending",
+      "claim": "not_requested",
+      "listing": "pending"
+    },
+    "publish": {
+      "task_id": null,
+      "submitted_at": null,
+      "final_status": null
+    },
+    "online": {
+      "status": null,
+      "verified_at": null,
+      "promotion_eligible": null
+    },
+    "result_evidence_ref": null,
+    "error": null,
+    "source_preflight": {
+      "sale_unit": "not_checked",
+      "complete_sku_quote": "not_checked",
+      "quote_conditions": "not_checked",
+      "logistics_provenance": "not_checked",
+      "five_distinct_matching_clean_images": "not_checked",
+      "deduplication": "not_checked",
+      "evidence_ref": null
+    },
+    "change_tracking": {
+      "baseline_ref": null,
+      "baseline_revision": null,
+      "changed_fields": null,
+      "invalidated_checks": null,
+      "checks_verified_at_revision": null
+    },
+    "timing": {
+      "started_at": null,
+      "saved_at": null,
+      "publish_submitted_at": null,
+      "online_verified_at": null,
+      "elapsed_seconds": null,
+      "confirmed_wait_seconds": null,
+      "enabled_sku_count": null,
+      "distinct_images_reviewed": null
+    },
+    "materials": {
+      "method": null,
+      "status": "not_requested",
+      "source_ref": null,
+      "manifest_ref": null,
+      "preview_ref": null,
+      "counts": {
+        "main_images": null,
+        "detail_images": null,
+        "videos": null
+      },
+      "download_failures": null,
+      "gallery_coverage_check": "not_checked",
+      "verified_at": null,
+      "visual_review_ref": null
+    },
+    "erp_ingestion": {
+      "method": null,
+      "mapping_check": "not_checked",
+      "mapping_ref": null,
+      "record_id": null,
+      "job_id": null,
+      "submission_confirmed": null,
+      "submitted_at": null,
+      "verified_at": null,
+      "readback_ref": null,
+      "attempts_ref": null
+    }
+  },
+  "campaigns": [
+    {
+      "kind": "product_discount",
+      "product_type": "single_product",
+      "scope_mode": null,
+      "requested_product_ids": null,
+      "discount_off_pct": 48,
+      "duration": {
+        "value": 6,
+        "unit": "calendar_month"
+      },
+      "auto_renew": true,
+      "enable_lowest_price_limit": false,
+      "purchase_limit": "default_unlimited",
+      "hide_already_in_same_type": true,
+      "hide_in_other_type": false,
+      "hide_in_current_campaign": false,
+      "campaign_id": null,
+      "final_name": null,
+      "schedule": null,
+      "result": null
+    },
+    {
+      "kind": "flash_sale",
+      "product_type": "single_product",
+      "scope_mode": null,
+      "requested_product_ids": null,
+      "discount_off_pct": 49,
+      "duration": {
+        "value": 3,
+        "unit": "day"
+      },
+      "auto_renew": true,
+      "hide_already_in_same_type": true,
+      "hide_in_other_type": false,
+      "hide_in_current_campaign": false,
+      "campaign_id": null,
+      "final_name": null,
+      "schedule": null,
+      "result": null
+    }
+  ],
+  "campaign_schedule_template": {
+    "captured_beijing_at": null,
+    "start_offset_seconds": 120,
+    "start_beijing": null,
+    "timezone": null,
+    "start_store": null,
+    "end_store": null,
+    "saved_and_read_back": null
+  },
+  "campaign_result_template": {
+    "already_joined_ids": null,
+    "submitted_ids": null,
+    "success_ids": null,
+    "failures": null,
+    "pending_ids": null,
+    "evidence_ref": null,
+    "verified_at": null
+  },
+  "stages": {
+    "selection_collection": {
+      "status": "not_started",
+      "result_ref": null,
+      "metrics": null
+    },
+    "listing": {
+      "status": "not_started",
+      "result_ref": null,
+      "metrics": null
+    },
+    "product_discount": {
+      "status": "not_started",
+      "result_ref": null,
+      "metrics": null
+    },
+    "flash_sale": {
+      "status": "not_started",
+      "result_ref": null,
+      "metrics": null
+    }
+  },
+  "metrics_template": {
+    "started_at": null,
+    "finished_at": null,
+    "elapsed_seconds": null,
+    "confirmed_wait_seconds": null,
+    "wait_reasons": null,
+    "timing_basis": null,
+    "segments_ref": null,
+    "overlapping_segments": null
+  },
+  "exceptions": null,
+  "execution_policy": {
+    "browser_write_mode": "single_writer",
+    "baseline_reads_per_unchanged_product": 1,
+    "readback_mode": "changed_fields_and_dependencies",
+    "fill_mode": "observed_existing_bulk_controls",
+    "max_targeted_retries_per_same_blocker": 1,
+    "exception_review_budget_seconds": 180,
+    "budget_is_failure_threshold": false,
+    "handoff_mode": "task_ref_and_delta",
+    "publish_processing_mode": "record_then_reconcile_before_any_resubmit",
+    "source_identity_key": "source_platform:source_product_id",
+    "quality_checks_unchanged": true,
+    "material_collection_independent_of_erp": true,
+    "pending_ingestion_action": "reconcile_before_any_resubmit",
+    "mode": "batch_stage_sequential",
+    "stage_order": [
+      "selection_collection",
+      "listing",
+      "product_discount",
+      "flash_sale"
+    ],
+    "require_entire_batch_before_next_stage": true,
+    "per_product_four_stage_pipeline": false,
+    "partial_handoff_allowed": false,
+    "scope_change_requires_user_instruction": true
+  },
+  "preflight": {
+    "verified_at": null,
+    "erp_login": "not_checked",
+    "source_login": "not_checked",
+    "country_store": "not_checked",
+    "first_collection": "not_checked",
+    "claim_template": "not_checked",
+    "pricing_template": "not_checked",
+    "warehouse": "not_checked",
+    "promotion_candidate_query": "not_checked",
+    "evidence_ref": null,
+    "material_extractor": "not_checked",
+    "erp_ingestion_method": null,
+    "erp_import_mapping": "not_checked",
+    "promotion_exact_id_query": "not_checked",
+    "promotion_save_validation": "not_checked"
+  },
+  "pilot": {
+    "enabled": false,
+    "pilot_ref": null,
+    "pilot_id": null,
+    "target_new_online": null,
+    "maximum_new_publications": null,
+    "baseline_existing_online_ids": null,
+    "status": "not_requested"
+  }
+}

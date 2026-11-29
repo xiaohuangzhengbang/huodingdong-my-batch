@@ -1,0 +1,16 @@
+# Local operational data and vendor material
+/runs/
+/outputs/
+/external-evidence/
+/migration-resources/
+/vendor/
+/automation-runtime/verification/
+/automation-runtime/benchmarks/results/
+/automation-runtime/dependency-install.json
+
+# Local configuration and browser diagnostics
+.env
+.env.*
+*.network-request
+*.network-response
+*.log

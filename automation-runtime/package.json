@@ -1,0 +1,13 @@
+{
+  "name": "my-workflow-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "workflow": "node bin/workflow.mjs",
+    "setup:chrome": "npm install --prefix .tools --save-exact chrome-devtools-mcp@1.13.0 --no-audit --no-fund"
+  },
+  "dependencies": { "xstate": "5.33.4", "zod": "4.6.7" }
+}
